@@ -2,6 +2,7 @@
  * \file
  * \brief A C++ program to demonstrate common Binary Heap Operations
  */
+#include <cassert>
 #include <climits>
 #include <iostream>
 #include <utility>
@@ -81,10 +82,14 @@ void MinHeap::decreaseKey(int i, int new_val) {
     }
 }
 
-// Method to remove minimum element (or root) from min heap
+/** Removes the minimum element (or root) from the min heap.
+ * If the heap is empty, the operation returns INT_MAX and leaves the heap
+ * empty; this is the documented absent-result sentinel, not an exception.
+ */
 int MinHeap::extractMin() {
-    if (heap_size <= 0)
+    if (heap_size <= 0) {
         return INT_MAX;
+    }
     if (heap_size == 1) {
         heap_size--;
         return harr[0];
@@ -126,6 +131,35 @@ void MinHeap::MinHeapify(int i) {
 
 // Driver program to test above functions
 int main() {
+    // MinHeap::MinHeap sets heap_size to zero at line 21; extractMin checks
+    // heap_size <= 0 and returns INT_MAX at lines 90-92.
+    // Capacity 1 is the smallest positive capacity for this empty fixture.
+    MinHeap empty_heap(1);
+    const int empty_result = empty_heap.extractMin();
+    assert(empty_result == INT_MAX);
+    std::cout << "Empty extractMin returned INT_MAX\n";
+
+    // The failed/absent-result call did not damage caller-visible heap use.
+    empty_heap.insertKey(7);
+    const int recovered_result = empty_heap.extractMin();
+    assert(recovered_result == 7);
+    assert(empty_heap.extractMin() == INT_MAX);
+
+    // Ordinary fixture: capacity and inserts use lines 20-23 and 56-71;
+    // root removal uses lines 98-104. Inserting 3, 1, 2 extracts as 1, 2, 3.
+    MinHeap ordinary_heap(3);
+    ordinary_heap.insertKey(3);
+    ordinary_heap.insertKey(1);
+    ordinary_heap.insertKey(2);
+    const int first = ordinary_heap.extractMin();
+    const int second = ordinary_heap.extractMin();
+    const int third = ordinary_heap.extractMin();
+    assert(first == 1);
+    assert(second == 2);
+    assert(third == 3);
+    assert(ordinary_heap.extractMin() == INT_MAX);
+    std::cout << "Ordinary extracts: " << first << ' ' << second << ' ' << third << '\n';
+
     MinHeap h(11);
     h.insertKey(3);
     h.insertKey(2);
