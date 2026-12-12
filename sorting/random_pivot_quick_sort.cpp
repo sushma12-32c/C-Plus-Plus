@@ -64,7 +64,9 @@ namespace sorting {
  */
 namespace random_pivot_quick_sort {
 /**
- * @brief Utility function to print the array
+ * @brief Utility function to print the array.
+ * For example, sorting the input [2, 2, 1] produces [1, 2, 2], which this
+ * function prints as `1 2 2 \n` (including the trailing space before newline).
  * @tparam T size of the array
  * @param arr array used to print its content
  * @returns void
@@ -312,6 +314,13 @@ class TestCases {
 static void test() {
     TestCases tc = TestCases();
     tc.runTests();
+
+    const std::array<int64_t, 3> input{{2, 2, 1}};
+    std::array<int64_t, 3> expected = input;
+    std::sort(expected.begin(), expected.end());
+    const auto actual = sorting::random_pivot_quick_sort::quickSortRP(
+        input, 0, static_cast<int64_t>(input.size()) - 1);
+    assert(actual == expected);
 }
 
 /**

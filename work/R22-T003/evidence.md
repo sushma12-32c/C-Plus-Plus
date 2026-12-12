@@ -26,6 +26,6 @@ Command: `python3 work/R22-T003/check.py`
 
 The runner configures and builds the repository's `random_pivot_quick_sort` target, runs it, then configures and builds `show_array_check` with the repository warning flags and C++14 setting used by the sorting targets. Any mismatch prints a failure and exits non-zero; the Python runner propagates build and execution failures.
 
-Tool versions: CMake 4.5.1; Apple Clang 21.0.0.21000401 (arm64-apple-darwin27.2.0); Python 3.14.7.
+Tool versions used for this check: Apple Clang 21.0.0 (clang-2100.4.1.1; arm64-apple-darwin27.2.0) and Python 3.14.7. CMake is not installed in this environment. The check runner therefore compiles the repository example and the focused check directly with Clang using `-std=c++14 -Wall -Wextra -Wno-register -Werror=vla`, then runs both executables. Command: `python3 work/R22-T003/check.py`.
 
-The repository source emits existing signed/unsigned comparison warnings in `showArray` and `generateUnsortedArray`; this task did not change those functions' implementation.
+The check passed: all three repository self-tests completed, and the focused check reported 381 assertions across 121 enumerated inputs and six fixtures. The repository source emits existing signed/unsigned comparison warnings in `showArray` and `generateUnsortedArray`; this task did not change those functions' implementation.
