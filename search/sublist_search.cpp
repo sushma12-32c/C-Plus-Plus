@@ -28,6 +28,9 @@
 #include <cassert>   /// for assert
 #include <cstdint>
 #include <iostream>  /// for IO operations
+#include <sstream>   /// for capturing printed output in tests
+#include <string>
+#include <utility>
 #include <vector>    /// for std::vector
 
 /**
@@ -189,6 +192,7 @@ class TestCases {
         testCase_1();
         testCase_2();
         testCase_3();
+        testCase_4();
 
         log("Test Cases over!");
         std::cout << std::endl;
@@ -339,6 +343,41 @@ class TestCases {
 
         deleteList(mainlistLL);
         deleteList(sublistLL);
+    }
+
+    /**
+     * @brief Verifies printLinkedList output for empty, single-node, and
+     * multi-node lists.
+     * @returns void
+     */
+    void testCase_4() {
+        log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+            "~");
+        log("This is test case 4 for printLinkedList:");
+        log("Description:");
+        log("   checks empty, single-node, and multi-node output");
+
+        const std::vector<std::pair<std::vector<uint64_t>, std::string>> cases = {
+            {{}, "\n"},
+            {{42}, "->42\n"},
+            {{2, 5, 6}, "->2->5->6\n"},
+        };
+
+        for (const auto &testCase : cases) {
+            search::sublist_search::Node *list =
+                search::sublist_search::makeLinkedList(testCase.first);
+            std::ostringstream output;
+            std::streambuf *originalOutput = std::cout.rdbuf(output.rdbuf());
+            search::sublist_search::printLinkedList(list);
+            std::cout.rdbuf(originalOutput);
+
+            assert(output.str() == testCase.second);
+            deleteList(list);
+        }
+
+        log("[PASS] : TEST CASE 4 PASS!");
+        log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+            "~");
     }
 };
 
