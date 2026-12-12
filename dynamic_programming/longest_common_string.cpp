@@ -10,20 +10,25 @@
  * @author [Piotr Idzik](https://github.com/vil02)
  */
 
+#include <algorithm> /// for std::max and std::sort
 #include <cassert>   /// for assert
+#include <chrono>    /// for steady_clock
+#include <iomanip>   /// for std::fixed and std::setprecision
 #include <iostream>  /// for std::cout
+#include <random>    /// for std::mt19937 and std::uniform_int_distribution
 #include <string>    /// for std::string
 #include <utility>   /// for std::move
 #include <vector>    /// for std::vector
 
 /**
- * @brief computes the length of the longest common string created from input
- * strings
- * @details has O(str_a.size()*str_b.size()) time and memory complexity
+ * @brief computes the length of the longest subsequence common to both inputs
+ * @details For input lengths m = string_a.size() and n = string_b.size(), the
+ * algorithm fills m*n dynamic programming states and allocates a table with
+ * (m+1)*(n+1) entries. Its worst-case time and auxiliary-space complexities are
+ * O((m+1)*(n+1)), commonly written O(m*n) when both inputs are non-empty.
  * @param string_a first input string
  * @param string_b second input string
- * @returns the length of the longest common string which can be strated from
- * str_a and str_b
+ * @returns the length of the longest common subsequence
  */
 std::size_t longest_common_string_length(const std::string& string_a,
                                          const std::string& string_b) {
@@ -79,6 +84,9 @@ std::vector<TestCase> get_test_cases() {
             TestCase("12x3x", "123", 3),
             TestCase("1x2x3x", "123", 3),
             TestCase("x1x2x3x", "123", 3),
+            // The shared subsequence "ab" has length 2. No length-3
+            // subsequence can be shared by these distinct length-3 inputs.
+            TestCase("aab", "aba", 2),
             TestCase("x12x3x", "123", 3)};
 }
 
@@ -150,10 +158,71 @@ static void tests() {
 }
 
 /**
+ * @brief creates a fixed-seed input over four symbols starting at first_char
+ * @param length number of characters to create
+ * @param first_char first character in this input's alphabet
+ * @param generator deterministic random generator
+ * @returns a newly generated string
+ */
+static std::string make_scaling_input(const std::size_t length,
+                                      const char first_char,
+                                      std::mt19937& generator) {
+    std::uniform_int_distribution<int> symbol(0, 3);
+    std::string result(length, ' ');
+    for (auto& character : result) {
+        character = static_cast<char>(first_char + symbol(generator));
+    }
+    return result;
+}
+
+/**
+ * @brief measures the DP work for three square input sizes
+ * @details Each pair is freshly generated outside the timed interval using a
+ * fixed seed. The disjoint alphabets make the expected result 0 independently
+ * known; correctness assertions run after each measurement. Only the function
+ * call is timed, excluding process startup, input generation, I/O and build.
+ */
+static void measure_scaling() {
+    constexpr std::size_t repetitions = 5;
+    constexpr std::size_t sizes[] = {256, 512, 1024};
+    std::mt19937 generator(20261212U);
+
+    for (const auto length : sizes) {
+        std::vector<double> elapsed_microseconds;
+        elapsed_microseconds.reserve(repetitions);
+        for (std::size_t repetition = 0; repetition < repetitions;
+             ++repetition) {
+            const auto string_a = make_scaling_input(length, 'a', generator);
+            const auto string_b = make_scaling_input(length, 'w', generator);
+
+            const auto start = std::chrono::steady_clock::now();
+            const auto actual =
+                longest_common_string_length(string_a, string_b);
+            const auto finish = std::chrono::steady_clock::now();
+
+            elapsed_microseconds.push_back(
+                std::chrono::duration<double, std::micro>(finish - start)
+                    .count());
+            assert(actual == 0);
+        }
+
+        std::sort(elapsed_microseconds.begin(), elapsed_microseconds.end());
+        const auto minimum = elapsed_microseconds.front();
+        const auto median = elapsed_microseconds[repetitions / 2];
+        const auto maximum = elapsed_microseconds.back();
+        std::cout << std::fixed << std::setprecision(2)
+                  << "Scaling n=" << length << ", repetitions=" << repetitions
+                  << ", result=0, median_us=" << median << ", range_us="
+                  << minimum << ".." << maximum << '\n';
+    }
+}
+
+/**
  * @brief Main function
  * @returns 0 on exit
  */
 int main() {
     tests();
+    measure_scaling();
     return 0;
 }
